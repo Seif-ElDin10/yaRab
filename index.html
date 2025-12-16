@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#000000">
+    <meta name="description" content="Face Morph Pro - Real-time face morphing like Snapchat">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Face Morph Pro</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="assets/icon-192.png">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Sidebar (Hidden in Snapchat mode) -->
+        <aside class="sidebar" id="sidebar">
+            <!-- Category Tabs -->
+            <div class="category-tabs">
+                <button class="tab-btn active" data-category="animals">
+                    <span class="tab-icon">🦁</span>
+                    <span class="tab-label">ANI</span>
+                </button>
+                <button class="tab-btn" data-category="celebs">
+                    <span class="tab-icon">⭐</span>
+                    <span class="tab-label">CEL</span>
+                </button>
+                <button class="tab-btn" data-category="history">
+                    <span class="tab-icon">📜</span>
+                    <span class="tab-label">HIS</span>
+                </button>
+                <button class="tab-btn" data-category="races">
+                    <span class="tab-icon">🌍</span>
+                    <span class="tab-label">RAC</span>
+                </button>
+                <button class="tab-btn" data-category="addons">
+                    <span class="tab-icon">🎭</span>
+                    <span class="tab-label">ADD</span>
+                </button>
+            </div>
+
+            <!-- Thumbnail Grid -->
+            <div class="thumbnail-container">
+                <div class="thumbnail-grid" id="thumbnailGrid">
+                    <!-- Thumbnails will be populated by JavaScript -->
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="action-buttons">
+                <button class="action-btn scan-btn" id="scanBtn">
+                    <span class="btn-icon">⚥</span>
+                    <span class="btn-label">Auto-Detect Gender</span>
+                    <span class="scan-result" id="scanResult">--</span>
+                </button>
+                <button class="action-btn record-btn" id="recordBtn">
+                    <span class="btn-icon">🎥</span>
+                    <span class="btn-label">Record Video</span>
+                </button>
+                <button class="action-btn snapshot-btn" id="snapshotBtn">
+                    <span class="btn-icon">📷</span>
+                    <span class="btn-label">Take Snapshot</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Snapchat-Style Top Bar -->
+            <div class="top-bar">
+                <button class="top-bar-btn" id="flashBtn" title="Flash">
+                    ⚡
+                </button>
+                <span class="app-title">Face Morph</span>
+                <button class="top-bar-btn" id="flipCameraBtn" title="Switch Camera">
+                    🔄
+                </button>
+            </div>
+
+            <!-- Video Container - Full Screen -->
+            <div class="video-container">
+                <video id="video" playsinline muted></video>
+                <canvas id="outputCanvas"></canvas>
+
+                <!-- Status Messages -->
+                <div class="status-overlay" id="statusOverlay">
+                    <span class="status-text" id="statusText">Ready</span>
+                </div>
+
+                <!-- Loading Overlay -->
+                <div class="loading-overlay" id="loadingOverlay">
+                    <div class="loader"></div>
+                    <span>Initializing AI Models...</span>
+                </div>
+
+                <!-- No Face Detected Warning -->
+                <div class="no-face-warning visible" id="noFaceWarning">
+                    ⚠️ No Face Detected
+                </div>
+            </div>
+
+            <!-- Bottom Controls - Snapchat Style -->
+            <div class="controls-container">
+                <!-- Category Pills -->
+                <nav class="mobile-category-bar" id="mobileCategoryBar">
+                    <button class="mobile-tab-btn active" data-category="animals">🦁 Animals</button>
+                    <button class="mobile-tab-btn" data-category="celebs">⭐ Celebs</button>
+                    <button class="mobile-tab-btn" data-category="history">📜 History</button>
+                    <button class="mobile-tab-btn" data-category="races">🌍 Races</button>
+                    <button class="mobile-tab-btn" data-category="addons">🎭 Add-ons</button>
+                </nav>
+
+                <!-- Lens Carousel -->
+                <div class="mobile-thumbnail-strip" id="mobileThumbnailStrip">
+                    <!-- Thumbnails will be populated by JavaScript -->
+                </div>
+
+                <!-- Morph Intensity Slider -->
+                <div class="morph-slider-container">
+                    <label for="morphSlider" class="slider-label">
+                        <span class="slider-title">MORPH</span>
+                    </label>
+                    <input type="range" id="morphSlider" class="morph-slider" min="0" max="100" value="0">
+                    <span class="slider-value" id="morphValue">0%</span>
+                </div>
+
+                <!-- Action Buttons Row -->
+                <div class="mobile-action-bar">
+                    <button class="mobile-action-btn" id="mobileScanBtn" title="Detect Gender">
+                        <span>⚥</span>
+                    </button>
+                    <button class="mobile-action-btn" id="mobileRecordBtn" title="Record Video">
+                        <span>🎥</span>
+                    </button>
+                    <button class="mobile-action-btn" id="mobileSnapshotBtn" title="Take Photo">
+                        <span>📷</span>
+                    </button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Hidden elements for processing -->
+    <canvas id="processingCanvas" style="display: none;"></canvas>
+
+    <!-- Scripts -->
+    <script defer src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/face_mesh.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+    <script src="morph-engine.js?v=5"></script>
+    <script src="app.js?v=5"></script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js')
+                    .then(reg => console.log('Service Worker: Registered (Scope: ' + reg.scope + ')'))
+                    .catch(err => console.log('Service Worker: Error: ' + err));
+            });
+        }
+    </script>
+</body>
+
+</html>
